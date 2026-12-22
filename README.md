@@ -2,6 +2,9 @@
 
 Een rustige oefenwebsite voor de maaltafels van 1 tot 10. Het kind kiest de tafels en de tijd, antwoordt op sommen en ziet na afloop wat al lukt en wat nog niet.
 
+Proberen? Klik op de link.
+[Open Maaltafels](https://binnej.github.io/maaltafels/maaltafels.html)
+
 ## Voor ouders en leerkrachten
 
 ### Sterke punten
