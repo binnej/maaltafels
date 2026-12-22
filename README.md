@@ -1,1 +1,93 @@
-# maaltafels
+# Maaltafels oefenen
+
+Een rustige oefenwebsite voor de maaltafels van 1 tot 10. Het kind kiest de tafels en de tijd, antwoordt op sommen en ziet na afloop wat al lukt en wat nog niet.
+
+## Voor ouders en leerkrachten
+
+### Sterke punten
+
+- **Oefenen op maat.** Sommen die bewaard werden als moeilijk, komen vaker terug. Gekende sommen worden nog af en toe herhaald.
+- **Aanmoedigend.** Een juist antwoord geeft een vrolijk toontje. Bij een fout klinkt er niets en verschijnt de oplossing.
+- **Duidelijk overzicht.** Na elke ronde zie je het aantal juiste antwoorden, de gemiddelde antwoordtijd, de top 3 van moeilijke sommen en een gekleurde maaltafeltabel.
+- **Instelbaar.** Kies de tafels, de oefentijd, hoe vaak een som juist moet zijn en na hoeveel seconden een dingdong klinkt. De factoren kunnen ook omgedraaid worden (5 × 4 en 4 × 5).
+- **Weinig afleiding.** Geen reclame, geen accounts, geen punten of spelletjes ernaast.
+- **Overal bruikbaar.** De indeling past zich aan voor computer, tablet en smartphone. Typen kan met het toetsenbord of met de knoppen op het scherm.
+
+### Privacy
+
+- Het programma vraagt **geen naam, account of andere persoonlijke gegevens**.
+- Oefenresultaten en instellingen worden **niet naar de cloud gestuurd**. Ze staan lokaal in de browser van het toestel.
+- Een exportbestand blijft bij jou, tenzij je het zelf deelt.
+- **Wis geheugen** verwijdert de onthouden moeilijke sommen. De instellingen blijven bewaard.
+- Eén kanttekening: als er internet is, haalt de pagina haar lettertype op bij Google Fonts. Google ontvangt daarbij technische gegevens zoals het IP-adres, maar geen oefenresultaten. Gebruik je de onlineversie, dan wordt de pagina zelf via claude.ai geladen.
+
+### Exporteren en importeren
+
+De resultaten staan alleen in de browser waarin geoefend werd. Met exporteren en importeren neem je ze mee, bijvoorbeeld van school naar huis. Het is ook handig als reservekopie, of om per kind een eigen bestand bij te houden.
+
+**Exporteren**
+
+1. Klik na een ronde op **Bewaar resultaten**.
+2. Klik op **Nog een rondje** om naar het startscherm te gaan.
+3. Klik op **Exporteer gegevens**. Je krijgt het bestand `maaltafels.json`.
+
+**Importeren**
+
+1. Zet het bestand op het andere toestel.
+2. Open het programma en klik op **Importeer gegevens**.
+3. Kies het bestand. De huidige gegevens in die browser worden **vervangen**.
+
+Delen meerdere kinderen een toestel, importeer dan vóór het oefenen het bestand van dat kind.
+
+---
+
+## Technisch
+
+### Snel starten
+
+Download `maaltafels.html` en open het in een moderne browser. Installeren of bouwen is niet nodig.
+
+### Stack
+
+- Eén HTML-bestand met CSS en JavaScript, zonder frameworks
+- Web Audio API voor de geluiden
+- `localStorage` (sleutel `maaltafels-v1`) voor de opslag
+- Lettertype Lexend via Google Fonts, met een systeemlettertype als reserve
+
+### Selectie van de sommen
+
+| Soort som | Gewicht | Nodig (na elkaar juist) |
+|---|---|---|
+| Nieuw | 2 | N |
+| Moeilijk (niveau 1–3) | 3 + niveau | N + 1 |
+| Gekend (niveau 0) | 1 | 1 |
+
+N is de ingestelde waarde. Een fout zet de teller van die som op nul en verhoogt het gewicht met 2. Bij **Bewaar resultaten** stijgt het niveau van een som met fouten met 1 (maximaal 3). Het niveau van een foutloze som daalt met 1 (minimaal 0). Dezelfde som komt nooit twee keer na elkaar, ook niet omgedraaid.
+
+### Gegevensformaat
+
+```json
+{
+  "versie": 1,
+  "tafels": [2, 5],
+  "minuten": 5,
+  "doel": 2,
+  "traag": 20,
+  "wissel": false,
+  "sommen": {
+    "7x5": { "niveau": 2 }
+  }
+}
+```
+
+In `"7x5"` is het tweede getal de gekozen tafel.
+
+### Bekende beperkingen
+
+- Wie de browsergegevens wist, verliest de resultaten. Exporteer daarom af en toe.
+- In een privévenster worden gegevens niet blijvend bewaard.
+- Bij een lokaal geopend bestand kan de opslag per browser verschillen. Verplaats je het bestand, exporteer dan eerst.
+
+### Versie en makers
+
+Versie 1.1, door Binnej en Claude.
