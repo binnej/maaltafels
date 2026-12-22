@@ -9,6 +9,8 @@ Een rustige oefenwebsite voor de maaltafels van 1 tot 10. Het kind kiest de tafe
 - **Oefenen op maat.** Sommen die bewaard werden als moeilijk, komen vaker terug. Gekende sommen worden nog af en toe herhaald.
 - **Aanmoedigend.** Een juist antwoord geeft een vrolijk toontje. Bij een fout klinkt er niets en verschijnt de oplossing.
 - **Duidelijk overzicht.** Na elke ronde zie je het aantal juiste antwoorden, de gemiddelde antwoordtijd, de top 3 van moeilijke sommen en een gekleurde maaltafeltabel.
+- **Vooruitgang over meerdere rondes.** Een tweede tabel toont per som het percentage juiste antwoorden uit alle bewaarde rondes: groen (90% of meer), geel (80–89%), oranje (70–79%) of rood (minder dan 70%).
+- **Enkel moeilijke maaltafels.** Een aparte knop naast **Start!** vraagt alleen de sommen met minder dan 90% juist. Die kan pas na 30 bewaarde antwoorden en met minstens 3 verschillende moeilijke sommen.
 - **Instelbaar.** Kies de tafels, de oefentijd, hoe vaak een som juist moet zijn en na hoeveel seconden een dingdong klinkt. De factoren kunnen ook omgedraaid worden (5 × 4 en 4 × 5).
 - **Weinig afleiding.** Geen reclame, geen accounts, geen punten of spelletjes ernaast.
 - **Overal bruikbaar.** De indeling past zich aan voor computer, tablet en smartphone. Typen kan met het toetsenbord of met de knoppen op het scherm.
@@ -18,7 +20,7 @@ Een rustige oefenwebsite voor de maaltafels van 1 tot 10. Het kind kiest de tafe
 - Het programma vraagt **geen naam, account of andere persoonlijke gegevens**.
 - Oefenresultaten en instellingen worden **niet naar de cloud gestuurd**. Ze staan lokaal in de browser van het toestel.
 - Een exportbestand blijft bij jou, tenzij je het zelf deelt.
-- **Wis geheugen** verwijdert de onthouden moeilijke sommen. De instellingen blijven bewaard.
+- **Wis geheugen** verwijdert de onthouden moeilijke sommen en de percentages. De instellingen blijven bewaard.
 - Eén kanttekening: als er internet is, haalt de pagina haar lettertype op bij Google Fonts. Google ontvangt daarbij technische gegevens zoals het IP-adres, maar geen oefenresultaten. Gebruik je de onlineversie, dan wordt de pagina zelf via claude.ai geladen.
 
 ### Exporteren en importeren
@@ -27,14 +29,14 @@ De resultaten staan alleen in de browser waarin geoefend werd. Met exporteren en
 
 **Exporteren**
 
-1. Klik na een ronde op **Bewaar resultaten**.
-2. Klik op **Nog een rondje** om naar het startscherm te gaan.
+1. Resultaten worden standaard automatisch bewaard. Heb je dat uitgevinkt, klik dan na een ronde op **Bewaar resultaten**.
+2. Open op het startscherm **Instellingen**.
 3. Klik op **Exporteer gegevens**. Je krijgt het bestand `maaltafels.json`.
 
 **Importeren**
 
 1. Zet het bestand op het andere toestel.
-2. Open het programma en klik op **Importeer gegevens**.
+2. Open het programma en open **Instellingen** en klik op **Importeer gegevens**.
 3. Kies het bestand. De huidige gegevens in die browser worden **vervangen**.
 
 Delen meerdere kinderen een toestel, importeer dan vóór het oefenen het bestand van dat kind.
@@ -62,7 +64,7 @@ Download `maaltafels.html` en open het in een moderne browser. Installeren of bo
 | Moeilijk (niveau 1–3) | 3 + niveau | N + 1 |
 | Gekend (niveau 0) | 1 | 1 |
 
-N is de ingestelde waarde. Een fout zet de teller van die som op nul en verhoogt het gewicht met 2. Bij **Bewaar resultaten** stijgt het niveau van een som met fouten met 1 (maximaal 3). Het niveau van een foutloze som daalt met 1 (minimaal 0). Dezelfde som komt nooit twee keer na elkaar, ook niet omgedraaid.
+N is de ingestelde waarde. Een fout zet de teller van die som op nul en verhoogt het gewicht met 2. Bij het bewaren (standaard automatisch) stijgt het niveau van een som met fouten met 1 (maximaal 3). Het niveau van een foutloze som daalt met 1 (minimaal 0). Dezelfde som komt nooit twee keer na elkaar, ook niet omgedraaid.
 
 ### Gegevensformaat
 
@@ -74,13 +76,14 @@ N is de ingestelde waarde. Een fout zet de teller van die som op nul en verhoogt
   "doel": 2,
   "traag": 20,
   "wissel": false,
+  "auto": true,
   "sommen": {
-    "7x5": { "niveau": 2 }
+    "7x5": { "niveau": 2, "g": 7, "f": 3 }
   }
 }
 ```
 
-In `"7x5"` is het tweede getal de gekozen tafel.
+In `"7x5"` is het tweede getal de gekozen tafel. `g` en `f` tellen de juiste en foute antwoorden uit alle bewaarde rondes.
 
 ### Bekende beperkingen
 

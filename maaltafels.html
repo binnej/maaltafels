@@ -81,6 +81,22 @@ body .stil{background:transparent;color:var(--zacht);border:1px solid #93a6b766;
 [data-tip]{position:relative}
 [data-tip]:hover::after,[data-tip]:focus-visible::after,[data-tip]:focus-within::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:12rem;background:#fff1c9;color:#10202f;border-radius:.6rem;padding:.5rem;font-size:.8rem;line-height:1.35;z-index:5;pointer-events:none}
 @media(hover:none){[data-tip]{max-width:13rem}body [data-tip]::after{content:attr(data-tip);position:static;display:block;transform:none;width:auto;background:none;color:var(--zacht);padding:.3rem 0 0;font-size:.7rem;line-height:1.3}}
+.historiek td{font-size:.6rem;letter-spacing:-.04em;text-align:center;color:#10202f}
+.historiek td.geel,.uitleg .geel{background:#ffe66d;color:#10202f}
+.historiek td.oranje,.uitleg .oranje{background:#ffb25c;color:#10202f}
+.starten{display:flex;gap:.6rem;margin-top:1.5rem}
+.starten button{flex:1 1 0;min-width:0;margin:0}
+#moeilijkknop{background:#ffb25c}
+.opties{margin-top:2rem;color:var(--zacht);font-size:.8rem}
+body .opties,body .opties *{font-weight:400!important}
+.opties input{width:3.8rem;padding:.25rem;flex:none}
+#moeilijkknop[aria-disabled=true]{opacity:.55}
+dialog{max-width:20rem;background:var(--vlak);color:var(--tekst);border:2px solid #ffd470;border-radius:1.2rem;padding:1.2rem;text-align:center}
+dialog::backdrop{background:#0009}
+#instellingen{width:min(24rem,94vw);max-width:94vw}
+@media(hover:hover) and (min-height:600px){#instellingen{overflow:visible}}
+.opties{margin-top:0}
+.opties input[type=checkbox]{width:1.4rem;height:1.4rem}
 </style>
 </head>
 <body>
@@ -90,16 +106,11 @@ body .stil{background:transparent;color:var(--zacht);border:1px solid #93a6b766;
   <p>Welke tafels wil je oefenen?</p>
   <div class="rooster" id="tafels"></div>
   <label class="rij">Hoeveel minuten? <input type="number" id="minuten" min="1" max="60" value="5"></label>
-  <label class="rij">Juiste maaltafels maar … keer vragen: <input type="number" id="doel" min="1" max="10" value="2"></label>
-  <label class="rij">Dingdong na hoeveel seconden? <input type="number" id="traag" min="5" max="120" value="20"></label>
   <label class="rij">Cijfers ook omdraaien? (5 × 4 en 4 × 5) <input type="checkbox" id="wissel" style="width:1.6rem;height:1.6rem;flex:none"></label>
-  <button class="hoofd" id="begin">Start met oefenen</button>
+  <div class="starten"><button class="hoofd" id="begin">Start!</button>
+  <button id="moeilijkknop">Enkel moeilijke maaltafels</button></div>
   <p class="klein" id="status" role="status"></p>
-  <div class="data">
-    <button class="stil" id="export" data-tip="Hiermee maak je een bestandje met wat je al geoefend hebt. Zo kan je het meenemen naar een andere computer.">Exporteer gegevens</button>
-    <label class="knop stil" data-tip="Heb je zo’n bestandje? Kies het hier. Dan oefen je verder waar je gebleven was.">Importeer gegevens<input type="file" id="import" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label>
-    <button class="stil" id="wis" data-tip="De computer vergeet welke maaltafels moeilijk waren. Ben je zeker dat je dit wil?">Wis geheugen</button>
-  </div>
+  <p><button class="stil" id="open-instellingen">Instellingen</button></p>
 </section>
 
 <section id="spel" hidden>
@@ -120,16 +131,33 @@ body .stil{background:transparent;color:var(--zacht);border:1px solid #93a6b766;
   <h2>Samenvatting</h2>
   <p class="uitleg klein"><span class="goed">goed</span><span class="fout">lukt nog niet</span><span>niet gevraagd</span></p>
   <div id="samenvatting"></div>
+  <h2 style="margin-top:1.5rem">Alle bewaarde rondes</h2>
+  <p class="uitleg klein"><span class="goed">90% of meer</span><span class="geel">80–89%</span><span class="oranje">70–79%</span><span class="fout">minder dan 70%</span></p>
+  <div id="historiek"></div>
   <button class="hoofd" id="terug">Nog een rondje</button>
   <p><button class="stil" id="bewaar" data-tip="Druk op deze knop om te onthouden welke maaltafels nog niet goed lukken. De computer zal deze meer vragen.">Bewaar resultaten</button></p>
   <p class="klein" id="bewaard" role="status"></p>
 </section>
 </main>
+<dialog id="instellingen"><h2>Instellingen</h2>
+<div class="opties">
+    <label class="rij">Juiste maaltafels maar … keer vragen: <input type="number" id="doel" min="1" max="10" value="2"></label>
+    <label class="rij">Dingdong na hoeveel seconden? <input type="number" id="traag" min="5" max="120" value="20"></label>
+    <label class="rij">Resultaten automatisch bewaren <input type="checkbox" id="auto"></label>
+  </div>
+  <div class="data">
+    <button class="stil" id="export" data-tip="Hiermee maak je een bestandje met wat je al geoefend hebt. Zo kan je het meenemen naar een andere computer.">Exporteer gegevens</button>
+    <label class="knop stil" data-tip="Heb je zo’n bestandje? Kies het hier. Dan oefen je verder waar je gebleven was.">Importeer gegevens<input type="file" id="import" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label>
+    <button class="stil" id="wis" data-tip="De computer vergeet welke maaltafels moeilijk waren. Ben je zeker dat je dit wil?">Wis geheugen</button>
+  </div>
+<p class="klein" id="datastatus" role="status"></p>
+<form method="dialog"><button>Klaar</button></form></dialog>
+<dialog id="venster"><p id="venstertekst"></p><form method="dialog"><button>Oké</button></form></dialog>
 <footer>Versie 1.1, door Binnej en Claude</footer>
 <script>
 const $=id=>document.getElementById(id);
 const SLEUTEL='maaltafels-v1';
-let data={versie:1,tafels:[2],minuten:5,doel:2,traag:20,sommen:{}};
+let data={versie:1,tafels:[2],minuten:5,doel:2,traag:20,auto:true,sommen:{}};
 let ronde=null,invoer='',audio,klok,wacht,bel;
 let downloads=null;
 window.claude?.use?.('downloads').then(d=>downloads=d);
@@ -139,15 +167,33 @@ function geldig(d){
   const getal=(v,min,max,std)=>Number.isFinite(+v)?Math.min(max,Math.max(min,Math.round(+v))):std;
   const sommen={};
   for(const [k,v] of Object.entries(d.sommen))
-    if(/^([1-9]|10)x([1-9]|10)$/.test(k))sommen[k]={niveau:getal(v?.niveau,0,3,0)};
+    if(/^([1-9]|10)x([1-9]|10)$/.test(k))sommen[k]={niveau:getal(v?.niveau,0,3,0),g:getal(v?.g,0,1e6,0),f:getal(v?.f,0,1e6,0)};
   return {versie:1,tafels:(Array.isArray(d.tafels)?d.tafels:[]).filter(t=>Number.isInteger(t)&&t>=1&&t<=10),
-    minuten:getal(d.minuten,1,60,5),doel:getal(d.doel,1,10,2),traag:getal(d.traag,5,120,20),wissel:d.wissel===true,sommen};
+    minuten:getal(d.minuten,1,60,5),doel:getal(d.doel,1,10,2),traag:getal(d.traag,5,120,20),wissel:d.wissel===true,auto:d.auto!==false,sommen};
 }
 try{data=geldig(JSON.parse(localStorage.getItem(SLEUTEL)))||data}catch(e){}
 function opslaan(){try{localStorage.setItem(SLEUTEL,JSON.stringify(data));return true}catch(e){return false}}
 
+function moeilijkePool(){
+  return Object.entries(data.sommen).flatMap(([k,s])=>{
+    const totaal=s.g+s.f,p=totaal?Math.floor(100*s.g/totaal):100;
+    if(p>=90)return [];
+    const [a,t]=k.split('x').map(Number);
+    return [{k,a,t,juist:0,goed:0,fouten:0,gezien:false,doel:data.doel,gewicht:1+(100-p)/20}];
+  });
+}
+// genoeg info: minstens 30 bewaarde antwoorden en 3 verschillende moeilijke sommen
+function toonMoeilijk(){
+  const antwoorden=Object.values(data.sommen).reduce((n,s)=>n+s.g+s.f,0);
+  const pool=moeilijkePool();
+  const aantal=new Set(pool.map(s=>Math.min(s.a,s.t)+'x'+Math.max(s.a,s.t))).size;
+  const kan=antwoorden>=30&&aantal>=3;
+  $('moeilijkknop').setAttribute('aria-disabled',!kan);
+  return kan?'':antwoorden<30?'Deze knop werkt pas na 30 bewaarde antwoorden. Nu heb je er '+antwoorden+'. Oefen eerst met Start!.':'Je hebt nu te weinig moeilijke maaltafels om apart te oefenen. Knap gedaan!';
+}
 function vulStart(){
-  $('minuten').value=data.minuten;$('doel').value=data.doel;$('traag').value=data.traag;$('wissel').checked=!!data.wissel;
+  toonMoeilijk();
+  $('minuten').value=data.minuten;$('doel').value=data.doel;$('traag').value=data.traag;$('wissel').checked=!!data.wissel;$('auto').checked=data.auto;
   [...$('tafels').children].forEach((b,i)=>b.setAttribute('aria-pressed',data.tafels.includes(i+1)));
 }
 for(let t=1;t<=10;t++){
@@ -168,23 +214,29 @@ function tonen(noten,duur){
   });
 }
 
-$('begin').onclick=()=>{
+function start(lastig){
   const tafels=[...$('tafels').children].map((b,i)=>b.getAttribute('aria-pressed')==='true'?i+1:0).filter(Boolean);
-  if(!tafels.length){$('status').textContent='Kies eerst minstens één tafel.';return}
-  const g=geldig({versie:1,tafels,minuten:$('minuten').value||5,doel:$('doel').value||2,traag:$('traag').value||20,wissel:$('wissel').checked,sommen:data.sommen});
+  if(!lastig&&!tafels.length){$('status').textContent='Kies eerst minstens één tafel.';return}
+  const g=geldig({versie:1,tafels,minuten:$('minuten').value||5,doel:$('doel').value||2,traag:$('traag').value||20,wissel:$('wissel').checked,auto:data.auto,sommen:data.sommen});
   data=g;opslaan();$('status').textContent='';
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
-  const pool=[];
-  for(const t of tafels)for(let a=1;a<=10;a++){
+  const pool=lastig?moeilijkePool():[];
+  if(!lastig)for(const t of tafels)for(let a=1;a<=10;a++){
     const k=a+'x'+t,oud=data.sommen[k];
     // moeilijk: vaker en één keer extra; al gekend: zelden en één keer
     const soort=!oud?'nieuw':oud.niveau>0?'moeilijk':'gekend';
-    pool.push({k,a,t,juist:0,fouten:0,gezien:false,
+    pool.push({k,a,t,juist:0,goed:0,fouten:0,gezien:false,
       doel:soort==='moeilijk'?g.doel+1:soort==='gekend'?1:g.doel,
       gewicht:soort==='moeilijk'?3+oud.niveau:soort==='gekend'?1:2});
   }
   ronde={pool,vorige:null,goed:0,totaal:0,ms:0,duur:g.minuten*60000,eind:Date.now()+g.minuten*60000};
   toon('spel');volgende();tik();klok=setInterval(tik,500);
+}
+$('begin').onclick=()=>start(false);
+$('moeilijkknop').onclick=()=>{
+  const uitleg=toonMoeilijk();
+  if(!uitleg)return start(true);
+  $('venstertekst').textContent=uitleg;$('venster').showModal();
 };
 function tik(){
   const rest=ronde.eind-Date.now();
@@ -221,7 +273,7 @@ function toets(k){
     const s=ronde.som,uit=s.a*s.t;
     s.gezien=true;ronde.totaal++;ronde.klaar=true;ronde.ms+=Date.now()-ronde.start;
     if(+invoer===uit){
-      s.juist++;ronde.goed++;tonen([523,659,784],.09);
+      s.juist++;s.goed++;ronde.goed++;tonen([523,659,784],.09);
       $('melding').textContent='Goed zo!';wacht=setTimeout(volgende,900);
     }else{
       s.juist=0;s.fouten++;s.gewicht+=2;ronde.fout=true;
@@ -241,6 +293,26 @@ addEventListener('keydown',e=>{
   if(k){e.preventDefault();toets(k)}
 });
 
+function tekenHistoriek(){
+  const tabel=document.createElement('table');tabel.className='historiek';
+  for(let y=-1;y<=10;y++){
+    const rij=tabel.insertRow();
+    for(let x=-1;x<=10;x++){
+      const kop=x<0||y<0,c=document.createElement(kop?'th':'td');
+      if(kop)c.textContent=x<0&&y<0?'×':x<0?y:x;
+      else{
+        const s=data.sommen[x+'x'+y],totaal=(s?.g||0)+(s?.f||0);
+        if(totaal){
+          const p=Math.floor(100*s.g/totaal);
+          c.textContent=p+'%';
+          c.className=p>=90?'goed':p>=80?'geel':p>=70?'oranje':'fout';
+        }
+      }
+      rij.append(c);
+    }
+  }
+  $('historiek').replaceChildren(tabel);
+}
 function einde(titel,deuntje){
   clearInterval(klok);clearTimeout(wacht);clearInterval(bel);
   if(deuntje)tonen([523,587,659,784,659,784,1047],.22);
@@ -267,14 +339,16 @@ function einde(titel,deuntje){
     }
   }
   $('samenvatting').replaceChildren(tabel);
+  tekenHistoriek();
   $('bewaar').onclick=()=>{
     for(const s of r.pool.filter(s=>s.gezien)){
-      const n=data.sommen[s.k]?.niveau||0;
-      data.sommen[s.k]={niveau:s.fouten?Math.min(3,n+1):Math.max(0,n-1)};
+      const oud=data.sommen[s.k],n=oud?.niveau||0;
+      data.sommen[s.k]={niveau:s.fouten?Math.min(3,n+1):Math.max(0,n-1),g:(oud?.g||0)+s.goed,f:(oud?.f||0)+s.fouten};
     }
-    $('bewaar').disabled=true;
+    $('bewaar').disabled=true;tekenHistoriek();
     $('bewaard').textContent=opslaan()?'Bewaard op dit toestel.':'Bewaren lukt niet in deze browser. Gebruik Exporteer op het startscherm.';
   };
+  $('bewaar').hidden=data.auto;if(data.auto&&r.totaal)$('bewaar').onclick();
   toon('einde');
 }
 $('stop').onclick=()=>einde('Gestopt',false);
@@ -288,21 +362,27 @@ $('export').onclick=async()=>{
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([tekst],{type:'application/json'}));
       a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     }
-  }catch(e){$('status').textContent='Er is niets geëxporteerd. Probeer opnieuw.'}
+  }catch(e){$('datastatus').textContent='Er is niets geëxporteerd. Probeer opnieuw.'}
 };
 $('import').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   let d=null;try{d=geldig(JSON.parse(await f.text()))}catch(x){}
-  if(d){data=d;opslaan();vulStart();$('status').textContent='Gegevens geïmporteerd.'}
-  else $('status').textContent='Dit is geen geldig maaltafelbestand.';
+  if(d){data=d;opslaan();vulStart();$('datastatus').textContent='Gegevens geïmporteerd.'}
+  else $('datastatus').textContent='Dit is geen geldig maaltafelbestand.';
   e.target.value='';
 };
 let zeker;
 $('wis').onclick=()=>{
   const knop=$('wis'),herstel=()=>{clearTimeout(zeker);zeker=null;knop.textContent='Wis geheugen'};
   if(!zeker){knop.textContent='Zeker? Druk nog eens';zeker=setTimeout(herstel,4000);return}
-  herstel();data.sommen={};
-  $('status').textContent=opslaan()?'Het geheugen is gewist.':'Gewist, maar deze browser kan dat niet bewaren.';
+  herstel();data.sommen={};toonMoeilijk();
+  $('datastatus').textContent=opslaan()?'Het geheugen is gewist.':'Gewist, maar deze browser kan dat niet bewaren.';
+};
+$('open-instellingen').onclick=()=>{$('datastatus').textContent='';$('instellingen').showModal()};
+$('instellingen').onchange=e=>{
+  if(!['doel','traag','auto'].includes(e.target.id))return;
+  data=geldig({...data,doel:$('doel').value||2,traag:$('traag').value||20,auto:$('auto').checked});
+  opslaan();vulStart();
 };
 vulStart();
 </script>
