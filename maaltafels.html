@@ -97,12 +97,19 @@ dialog::backdrop{background:#0009}
 @media(hover:hover) and (min-height:600px){#instellingen{overflow:visible}}
 .opties{margin-top:0}
 .opties input[type=checkbox]{width:1.4rem;height:1.4rem}
+#kinderen{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:1rem}
+#kinderen button[aria-pressed=true]{background:#ffd470}
+#kinderen button[aria-pressed=false]{background:#34496b;color:var(--tekst)}
+input[type=text]{width:10rem;font:inherit;background:#182330;color:var(--tekst);border:1px solid #93a6b766;border-radius:.6rem;padding:.4rem}
+#resultaten{width:min(30rem,96vw);max-width:96vw;padding:1rem .6rem}
+#kinderen #resultatenknop{background:#cbbcf2;color:#10202f}
 </style>
 </head>
 <body>
 <main>
 <section id="start">
   <h1>Maaltafels oefenen</h1>
+  <div id="kinderen" role="group" aria-label="Wie oefent?"></div>
   <p>Welke tafels wil je oefenen?</p>
   <div class="rooster" id="tafels"></div>
   <label class="rij">Hoeveel minuten? <input type="number" id="minuten" min="1" max="60" value="5"></label>
@@ -128,19 +135,25 @@ dialog::backdrop{background:#0009}
   <p id="score"></p></div>
   <div class="kader"><p id="uitleg"></p>
   <ul id="moeilijk"></ul></div>
+  <p><button class="hoofd" id="terug">Nog een rondje</button></p>
   <h2>Samenvatting</h2>
   <p class="uitleg klein"><span class="goed">goed</span><span class="fout">lukt nog niet</span><span>niet gevraagd</span></p>
   <div id="samenvatting"></div>
   <h2 style="margin-top:1.5rem">Alle bewaarde rondes</h2>
   <p class="uitleg klein"><span class="goed">90% of meer</span><span class="geel">80–89%</span><span class="oranje">70–79%</span><span class="fout">minder dan 70%</span></p>
   <div id="historiek"></div>
-  <button class="hoofd" id="terug">Nog een rondje</button>
   <p><button class="stil" id="bewaar" data-tip="Druk op deze knop om te onthouden welke maaltafels nog niet goed lukken. De computer zal deze meer vragen.">Bewaar resultaten</button></p>
   <p class="klein" id="bewaard" role="status"></p>
 </section>
 </main>
+<dialog id="resultaten"><h2 id="resultatentitel"></h2>
+<p class="uitleg klein"><span class="goed">90% of meer</span><span class="geel">80–89%</span><span class="oranje">70–79%</span><span class="fout">minder dan 70%</span></p>
+<div id="resultatentabel"></div>
+<form method="dialog"><p><button>Sluiten</button></p></form></dialog>
+<dialog id="nieuwkind"><form method="dialog"><label><span id="vraag"></span><br><input type="text" id="nieuwenaam" maxlength="20"></label><p><button value="ok">Oké</button> <button value="">Annuleer</button></p></form></dialog>
 <dialog id="instellingen"><h2>Instellingen</h2>
 <div class="opties">
+    <label class="rij">Naam <input type="text" id="naam" maxlength="20"></label>
     <label class="rij">Juiste maaltafels maar … keer vragen: <input type="number" id="doel" min="1" max="10" value="2"></label>
     <label class="rij">Dingdong na hoeveel seconden? <input type="number" id="traag" min="5" max="120" value="20"></label>
     <label class="rij">Resultaten automatisch bewaren <input type="checkbox" id="auto"></label>
@@ -150,6 +163,7 @@ dialog::backdrop{background:#0009}
     <label class="knop stil" data-tip="Heb je zo’n bestandje? Kies het hier. Dan oefen je verder waar je gebleven was.">Importeer gegevens<input type="file" id="import" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label>
     <button class="stil" id="wis" data-tip="De computer vergeet welke maaltafels moeilijk waren. Ben je zeker dat je dit wil?">Wis geheugen</button>
   </div>
+<p><button type="button" class="stil" id="verwijder">Verwijder dit kind</button></p>
 <p class="klein" id="datastatus" role="status"></p>
 <form method="dialog"><button>Klaar</button></form></dialog>
 <dialog id="venster"><p id="venstertekst"></p><form method="dialog"><button>Oké</button></form></dialog>
@@ -171,8 +185,56 @@ function geldig(d){
   return {versie:1,tafels:(Array.isArray(d.tafels)?d.tafels:[]).filter(t=>Number.isInteger(t)&&t>=1&&t<=10),
     minuten:getal(d.minuten,1,60,5),doel:getal(d.doel,1,10,2),traag:getal(d.traag,5,120,20),wissel:d.wissel===true,auto:d.auto!==false,sommen};
 }
-try{data=geldig(JSON.parse(localStorage.getItem(SLEUTEL)))||data}catch(e){}
-function opslaan(){try{localStorage.setItem(SLEUTEL,JSON.stringify(data));return true}catch(e){return false}}
+// elk kind heeft een eigen profiel met instellingen en resultaten
+const GEZIN='maaltafels-gezin',leeg=()=>({versie:1,tafels:[2],minuten:5,doel:2,traag:20,auto:true,sommen:{}});
+let gezin={actief:0,kinderen:[]};
+try{
+  const g=JSON.parse(localStorage.getItem(GEZIN));
+  gezin={actief:g.actief,kinderen:g.kinderen.map(k=>({naam:String(k.naam).slice(0,20),data:geldig(k.data)||leeg()}))};
+}catch(e){}
+if(!gezin.kinderen.length){
+  let oud=null;try{oud=geldig(JSON.parse(localStorage.getItem(SLEUTEL)))}catch(e){}
+  gezin.kinderen=[{naam:'Kind 1',data:oud||leeg()}];
+}
+if(!gezin.kinderen[gezin.actief])gezin.actief=0;
+data=gezin.kinderen[gezin.actief].data;
+const kind=()=>gezin.kinderen[gezin.actief];
+function opslaan(){kind().data=data;try{localStorage.setItem(GEZIN,JSON.stringify(gezin));return true}catch(e){return false}}
+function kies(i){gezin.actief=i;data=kind().data;opslaan();$('status').textContent='';vulStart()}
+function naamloos(){return gezin.kinderen.length===1&&gezin.kinderen[0].naam==='Kind 1'}
+let hernoemen=false,potlood=false;
+function vraagNaam(wijzig){
+  hernoemen=wijzig;
+  $('vraag').textContent=wijzig?'Nieuwe naam':'Hoe heet het nieuwe kind?';
+  $('nieuwenaam').value=wijzig?kind().naam:'';
+  $('nieuwkind').returnValue='';$('nieuwkind').showModal();$('nieuwenaam').select();
+}
+function toonKinderen(){
+  const knoppen=gezin.kinderen.map((k,i)=>{
+    const metPotlood=potlood&&i===gezin.actief;
+    const b=document.createElement('button');b.textContent=k.naam+(metPotlood?' ✏️':'');
+    if(metPotlood)b.setAttribute('aria-label',k.naam+', naam wijzigen');
+    b.setAttribute('aria-pressed',i===gezin.actief);
+    // eerste tik kiest het kind, nog een tik wijzigt de naam
+    b.onclick=()=>{if(metPotlood)return vraagNaam(true);potlood=true;kies(i)};return b;
+  });
+  const nieuw=document.createElement('button');nieuw.textContent='+ Kind';nieuw.className='stil';
+  nieuw.onclick=()=>vraagNaam(false);
+  // zolang er niemand toegevoegd of benoemd is, tonen we geen naam
+  const anoniem=naamloos();
+  const extra=[];
+  if(Object.values(data.sommen).some(s=>s.g+s.f>0)){
+    const r=document.createElement('button');r.textContent='Resultaten';r.id='resultatenknop';
+    r.onclick=()=>{
+      $('resultatentitel').textContent=anoniem?'Resultaten':'Resultaten van '+kind().naam;
+      tekenHistoriek('resultatentabel');$('resultaten').showModal();
+    };
+    extra.push(r);
+  }
+  $('kinderen').replaceChildren(...(anoniem?[]:knoppen),...extra,nieuw);
+  $('naam').closest('label').hidden=anoniem;$('verwijder').hidden=anoniem||gezin.kinderen.length<2;
+  $('naam').value=kind().naam;
+}
 
 function moeilijkePool(){
   return Object.entries(data.sommen).flatMap(([k,s])=>{
@@ -192,6 +254,7 @@ function toonMoeilijk(){
   return kan?'':antwoorden<30?'Deze knop werkt pas na 30 bewaarde antwoorden. Nu heb je er '+antwoorden+'. Oefen eerst met Start!.':'Je hebt nu te weinig moeilijke maaltafels om apart te oefenen. Knap gedaan!';
 }
 function vulStart(){
+  toonKinderen();
   toonMoeilijk();
   $('minuten').value=data.minuten;$('doel').value=data.doel;$('traag').value=data.traag;$('wissel').checked=!!data.wissel;$('auto').checked=data.auto;
   [...$('tafels').children].forEach((b,i)=>b.setAttribute('aria-pressed',data.tafels.includes(i+1)));
@@ -293,7 +356,7 @@ addEventListener('keydown',e=>{
   if(k){e.preventDefault();toets(k)}
 });
 
-function tekenHistoriek(){
+function tekenHistoriek(plek='historiek'){
   const tabel=document.createElement('table');tabel.className='historiek';
   for(let y=-1;y<=10;y++){
     const rij=tabel.insertRow();
@@ -311,7 +374,7 @@ function tekenHistoriek(){
       rij.append(c);
     }
   }
-  $('historiek').replaceChildren(tabel);
+  $(plek).replaceChildren(tabel);
 }
 function einde(titel,deuntje){
   clearInterval(klok);clearTimeout(wacht);clearInterval(bel);
@@ -355,7 +418,8 @@ $('stop').onclick=()=>einde('Gestopt',false);
 $('terug').onclick=()=>{vulStart();toon('start')};
 
 $('export').onclick=async()=>{
-  const filename='maaltafels.json',tekst=JSON.stringify(data,null,2);
+  const eigen=kind().naam==='Kind 1'?undefined:kind().naam;
+  const filename='maaltafels'+(eigen?'-'+eigen.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-'):'')+'.json',tekst=JSON.stringify({naam:eigen,...data},null,2);
   try{
     if(downloads)await downloads.save({filename,data:tekst});
     else{
@@ -366,8 +430,15 @@ $('export').onclick=async()=>{
 };
 $('import').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
-  let d=null;try{d=geldig(JSON.parse(await f.text()))}catch(x){}
-  if(d){data=d;opslaan();vulStart();$('datastatus').textContent='Gegevens geïmporteerd.'}
+  let d=null,naam='';try{const ruw=JSON.parse(await f.text());d=geldig(ruw);naam=String(ruw.naam||'').trim().slice(0,20)}catch(x){}
+  if(d){
+    // bestand met naam: naar dat kind (of een nieuw); zonder naam: naar het gekozen kind
+    if(naam){
+      let i=gezin.kinderen.findIndex(k=>k.naam.toLowerCase()===naam.toLowerCase());
+      if(i<0)i=gezin.kinderen.push({naam,data:d})-1;
+      gezin.actief=i;
+    }
+    data=d;opslaan();vulStart();$('datastatus').textContent='Gegevens geïmporteerd.'}
   else $('datastatus').textContent='Dit is geen geldig maaltafelbestand.';
   e.target.value='';
 };
@@ -375,7 +446,7 @@ let zeker;
 $('wis').onclick=()=>{
   const knop=$('wis'),herstel=()=>{clearTimeout(zeker);zeker=null;knop.textContent='Wis geheugen'};
   if(!zeker){knop.textContent='Zeker? Druk nog eens';zeker=setTimeout(herstel,4000);return}
-  herstel();data.sommen={};toonMoeilijk();
+  herstel();data.sommen={};opslaan();vulStart();
   $('datastatus').textContent=opslaan()?'Het geheugen is gewist.':'Gewist, maar deze browser kan dat niet bewaren.';
 };
 $('open-instellingen').onclick=()=>{$('datastatus').textContent='';$('instellingen').showModal()};
@@ -383,6 +454,31 @@ $('instellingen').onchange=e=>{
   if(!['doel','traag','auto'].includes(e.target.id))return;
   data=geldig({...data,doel:$('doel').value||2,traag:$('traag').value||20,auto:$('auto').checked});
   opslaan();vulStart();
+};
+$('nieuwkind').onclose=()=>{
+  const naam=$('nieuwenaam').value.trim();
+  if($('nieuwkind').returnValue!=='ok'||!naam)return;
+  const bestaat=n=>gezin.kinderen.findIndex(k=>k.naam.toLowerCase()===n.toLowerCase());
+  let i=bestaat(naam);
+  if(hernoemen){
+    if(i>=0&&i!==gezin.actief){$('status').textContent='Die naam bestaat al.';return}
+    kind().naam=naam;return kies(gezin.actief);
+  }
+  if(i<0)i=gezin.kinderen.push({naam,data:leeg()})-1;
+  kies(i);
+};
+$('naam').onchange=()=>{
+  const naam=$('naam').value.trim();
+  if(naam&&!gezin.kinderen.some(k=>k!==kind()&&k.naam.toLowerCase()===naam.toLowerCase())){kind().naam=naam;opslaan()}
+  else if(naam)$('datastatus').textContent='Die naam bestaat al.';
+  toonKinderen();
+};
+let zekerWeg;
+$('verwijder').onclick=()=>{
+  const knop=$('verwijder'),herstel=()=>{clearTimeout(zekerWeg);zekerWeg=null;knop.textContent='Verwijder dit kind'};
+  if(!zekerWeg){knop.textContent=kind().naam+' echt verwijderen? Druk nog eens';zekerWeg=setTimeout(herstel,4000);return}
+  herstel();gezin.kinderen.splice(gezin.actief,1);gezin.actief=0;data=kind().data;opslaan();vulStart();
+  $('datastatus').textContent='Verwijderd.';
 };
 vulStart();
 </script>
